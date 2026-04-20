@@ -1,0 +1,31 @@
+TC ID,Module,Objective,Preconditions,Test Data,Steps,Expected Result,Priority,Type
+TC-001,Auth,Validate admin login success,Backend running,"username=admin; password=admin123","POST /login with valid credentials","HTTP 200, success true",P1,Positive
+TC-002,Auth,Validate admin login failure,Backend running,"username=admin; password=wrong","POST /login with invalid password","HTTP 401, success false",P1,Negative
+TC-003,Auth,Validate empty login payload handling,Backend running,{},"POST /login with empty JSON","HTTP 401; no server crash",P2,Negative
+TC-004,Prediction API,Validate prediction success with valid features,"Backend running; model loaded","crop=Cotton; electricity=High; tanker=10; gap=15","POST /predict","HTTP 200 with Water Stress Level and Probabilities",P1,Positive
+TC-005,Prediction API,Validate prediction with boundary zero values,Backend running,"tanker=0; gap=0","POST /predict","Valid prediction response",P1,Boundary
+TC-006,Prediction API,Validate prediction with high numeric values,Backend running,"tanker=9999; gap=365","POST /predict","Valid JSON response; no timeout/crash",P2,Boundary
+TC-007,Prediction API,Validate missing partial features handling,Backend running,"omit crop_type","POST /predict with incomplete payload","Graceful response; no traceback",P1,Negative
+TC-008,Prediction API,Validate malformed JSON request handling,Backend running,malformed payload,"POST /predict invalid JSON","Proper error response; no crash",P1,Negative
+TC-009,DB Status API,Validate DB status when DB available,MySQL configured and reachable,N/A,GET /api/db-status,"HTTP 200; connected true",P2,Positive
+TC-010,DB Status API,Validate DB status when DB unavailable,"MySQL stopped or wrong config",N/A,GET /api/db-status,"HTTP 500; connected false",P2,Negative
+TC-011,Dataset Import API,Validate local CSV import success,"MySQL available; CSV exists",default CSV,"POST /api/dataset/import-local-csv","success true; inserted > 0",P1,Positive
+TC-012,Dataset Import API,Validate CSV import with truncate true,MySQL available,"truncate=true","Import twice with truncate","Table reset then reloaded",P2,Positive
+TC-013,Dataset Import API,Validate CSV path not found,Backend running,invalid csv_path,"POST import-local-csv","HTTP 404 CSV not found",P1,Negative
+TC-014,Dataset API,Validate default dataset fetch,"MySQL table exists",N/A,GET /api/dataset,"JSON with count and rows",P2,Positive
+TC-015,Dataset API,Validate limit lower bound,"MySQL table exists",limit=0,GET /api/dataset?limit=0,"Lower-bound handled by API",P3,Boundary
+TC-016,Dataset API,Validate limit upper cap,"MySQL table exists",limit=99999,GET /api/dataset?limit=99999,"Rows capped at 2000",P3,Boundary
+TC-017,Home UI,Validate prediction form required fields,App opened at /,"missing village","Submit form","Client validation shown",P1,Negative
+TC-018,Home UI,Validate prediction result panel display,App running,valid form values,"Submit from index page","Result panel visible",P1,Positive
+TC-019,Home UI,Validate history persistence after prediction,Prediction completed,valid prediction,"Check localStorage prediction_history","New history entry added",P1,Positive
+TC-020,Dashboard UI,Validate dashboard card binding,"localStorage contains prediction",stored values,Open dashboard.html,"Cards populated",P1,Positive
+TC-021,Dashboard UI,Validate gauge and trend chart rendering,Dashboard opened,any level,"Open dashboard","Charts render without JS errors",P2,Positive
+TC-022,Dashboard UI,Validate map load and locate status,Dashboard opened,"village=Pachora","Open dashboard and locate","Map and status update",P2,Positive
+TC-023,Reports UI,Validate reports stats counters,History has multiple entries,mixed stress levels,Open reports.html,"Counts match history",P1,Positive
+TC-024,Reports UI,Validate reports table rendering,History exists,entries with all fields,Open reports.html,"Table rows correctly mapped",P1,Positive
+TC-025,Reports UI,Validate export CSV behavior,History exists,N/A,Click Export CSV,"CSV download starts",P2,Positive
+TC-026,Reports UI,Validate clear history behavior,History exists,N/A,Click Clear,"History removed; empty state shown",P2,Negative
+TC-027,Settings UI,Validate save settings persistence,Settings page opened,profile/default values,"Save and refresh","Values persist",P1,Positive
+TC-028,Settings UI,Validate reset settings,Settings already saved,N/A,Click Reset to Defaults,"Defaults restored",P2,Negative
+TC-029,Support Chat,Validate urgent issue creates support ticket,Chat widget available,"message contains issue/help/error","Send issue message","Ticket created with open status",P1,Positive
+TC-030,Admin Support UI,Validate admin ticket response flow,Support tickets exist,response text,"Open ticket and send response","Response appended to ticket",P1,Positive

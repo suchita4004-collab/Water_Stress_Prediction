@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Water Stress Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+  <div class="dashboard-container">
+    <nav class="topbar">
+      <div>
+        <div class="brand small">💧 Water Stress</div>
+        <div class="muted tiny">Report for: <span id="villageName">-</span></div>
+      </div>
+      <div class="nav-actions">
+        <button class="btn ghost" onclick="goBack()">Edit</button>
+        
+        <button type="button" class="btn ghost" id="toggleMapFull" onclick="toggleMapFull()">Fullscreen Map</button>
+
+        <!-- New voice controls -->
+        <button class="btn ghost" id="voiceTestBtn" onclick="speakTest()">🔊 Test Voice</button>
+        <button class="btn ghost" id="voiceToggleBtn" onclick="toggleVoice()" title="Toggle voice">🔊</button>
+      </div>
+    </nav>
+
+    <header class="dash-head">
+      <h1 id="dashTitle">Water Stress Report</h1>
+      <p id="dashSubtitle" class="muted">Updated: <span id="lastUpdated">-</span></p>
+    </header>
+
+    <section class="info-cards">
+      <div class="card">
+        <h3>Village</h3><p id="villageNameCard">-</p>
+      </div>
+      <div class="card">
+        <h3>Crop</h3><p id="cropName">-</p>
+      </div>
+      <div class="card">
+        <h3>Rainfall Gap</h3><p id="gap">- days</p>
+      </div>
+      <div class="card">
+        <h3>Electricity Usage</h3><p id="electricityUsage">- kWh</p>
+      </div>
+      <div class="card">
+        <h3>Tanker Requests (Est.)</h3><p id="tankerRequests">- /month</p>
+      </div>
+      <div class="card">
+        <h3>Prediction</h3>
+        <p id="resultText">-</p>
+        <div id="predictionBadge" class="badge neutral" aria-live="polite">—</div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="panel">
+        <h4>Water Stress Gauge</h4>
+        <div class="gauge-section">
+          <canvas id="stressGauge"></canvas>
+          <div id="centerText" class="center-text"></div>
+          <div id="resultBox" class="result-box"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h4>Trend (6 months)</h4>
+        <canvas id="trendChart"></canvas>
+      </div>
+
+      <div class="panel full map-panel">
+        <div class="map-header">
+          <h4>District Map</h4>
+          <div class="muted tiny" id="mapStatus">Locating...</div>
+        </div>
+        <div id="map" class="map"></div>
+        <!-- Close button shown only when map is fullscreen -->
+        <button type="button" id="mapCloseBtn" class="btn ghost map-close" onclick="toggleMapFull()" aria-label="Close map" style="display:none">✖ Close</button>
+      </div>
+
+      <div class="panel small">
+        <h4>Recommendation</h4>
+        <div id="recommendationBox" class="recommendation-box" aria-live="polite">
+          <strong id="recShort">—</strong>
+        </div>
+
+        <h4 style="margin-top:12px">Details</h4>
+        <ul id="recommendations"><li>—</li></ul>
+      </div>
+    </section>
+  </div>
+
+  <!-- Chatbot widget -->
+  <div id="chatWidget" class="chat-widget" aria-hidden="true">
+    <button id="chatToggle" class="chat-toggle" aria-label="Open chat" onclick="toggleChat()">💬</button>
+    <div id="chatPanel" class="chat-panel" role="dialog" aria-label="Support chat" style="display:none">
+      <div class="chat-header">Support Chat <button class="btn ghost" onclick="toggleChat()">✖</button></div>
+      <div id="chatMessages" class="chat-messages"></div>
+      <form id="chatForm" onsubmit="sendChat(event)" class="chat-form">
+        <input id="chatInput" autocomplete="off" placeholder="Ask about predictions, map, or features..." />
+        <button type="submit" class="btn primary">Send</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="script.js"></script>
+</body>
+</html>

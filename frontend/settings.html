@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Settings - Water Stress Prediction</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="dashboard-container">
+    <!-- Sidebar -->
+    <nav class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">💧</div>
+        <h3>Water Stress</h3>
+      </div>
+      <ul class="sidebar-menu">
+        <li><a href="dashboard.html" class="sidebar-link">📊 Dashboard</a></li>
+        <li><a href="index.html" class="sidebar-link">🔮 Predict</a></li>
+        <li><a href="reports.html" class="sidebar-link">📄 Reports</a></li>
+        <li><a href="settings.html" class="sidebar-link active">⚙️ Settings</a></li>
+        <li><a href="login.html" class="sidebar-link">Logout</a></li>
+      </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <header class="dash-head">
+        <h1>⚙️ Settings</h1>
+        <p class="muted">Manage your profile, prediction defaults, and preferences</p>
+      </header>
+
+      <div id="saveToast" class="settings-toast" style="display:none">✅ Settings saved!</div>
+
+      <!-- Profile -->
+      <section class="settings-section">
+        <div class="settings-card">
+          <div class="settings-card-header">
+            <span class="settings-icon">👤</span>
+            <div>
+              <h3>Profile</h3>
+              <p class="muted tiny">Your personal information</p>
+            </div>
+          </div>
+          <div class="settings-body">
+            <div class="settings-row">
+              <label>Full Name</label>
+              <input id="profileName" type="text" placeholder="e.g. Suchitraa Patil" />
+            </div>
+            <div class="settings-row">
+              <label>Email Address</label>
+              <input id="profileEmail" type="email" placeholder="e.g. user@example.com" />
+            </div>
+            <div class="settings-row">
+              <label>Phone Number</label>
+              <input id="profilePhone" type="tel" placeholder="e.g. +91 98765 43210" />
+            </div>
+            <div class="settings-row">
+              <label>Organisation / Farm Name</label>
+              <input id="profileOrg" type="text" placeholder="e.g. Patil Agro Farm" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Prediction Defaults -->
+      <section class="settings-section">
+        <div class="settings-card">
+          <div class="settings-card-header">
+            <span class="settings-icon">🔮</span>
+            <div>
+              <h3>Prediction Defaults</h3>
+              <p class="muted tiny">Pre-fill prediction form with your most common values</p>
+            </div>
+          </div>
+          <div class="settings-body">
+            <div class="settings-row">
+              <label>Default Village</label>
+              <select id="defaultVillage">
+                <option value="">— None —</option>
+                <option>Pachora</option><option>Jamner</option><option>Raver</option>
+                <option>Dharangaon</option><option>Amalner</option><option>Chopda</option>
+                <option>Parola</option><option>Bhusawal</option><option>Erandol</option>
+                <option>Yawal</option><option>Jalgaon</option><option>Nandurbar</option>
+              </select>
+            </div>
+            <div class="settings-row">
+              <label>Default Crop Type</label>
+              <select id="defaultCrop">
+                <option>Sugarcane</option><option>Cotton</option><option>Soybean</option>
+                <option>Wheat</option><option>Rice</option><option>Jowar</option>
+                <option>Banana</option><option>Other</option>
+              </select>
+            </div>
+            <div class="settings-row">
+              <label>Default Electricity Usage Level</label>
+              <select id="defaultElectricity">
+                <option>Low</option><option>High</option><option>Very High</option>
+              </select>
+            </div>
+            <div class="settings-row">
+              <label>Default Tanker Demand (per month)</label>
+              <input id="defaultTanker" type="number" min="0" placeholder="e.g. 5" />
+            </div>
+            <div class="settings-row">
+              <label>Default Rainfall Gap (days)</label>
+              <input id="defaultRainfallGap" type="number" min="0" placeholder="e.g. 15" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Voice & Accessibility -->
+      <section class="settings-section">
+        <div class="settings-card">
+          <div class="settings-card-header">
+            <span class="settings-icon">🔊</span>
+            <div>
+              <h3>Voice &amp; Accessibility</h3>
+              <p class="muted tiny">Speech announcements when a prediction result is shown</p>
+            </div>
+          </div>
+          <div class="settings-body">
+            <div class="settings-row toggle-row">
+              <div>
+                <label>Enable Voice Announcements</label>
+                <p class="muted tiny">Reads out the stress level after each prediction</p>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" id="voiceEnabled" />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="settings-row">
+              <label>Speech Rate</label>
+              <div style="display:flex;gap:12px;align-items:center">
+                <input id="speechRate" type="range" min="0.5" max="2" step="0.1" value="0.95" style="flex:1" />
+                <span id="speechRateVal" class="muted small">0.95×</span>
+              </div>
+            </div>
+            <div class="settings-row">
+              <button class="btn ghost" onclick="testVoice()">🔊 Test Voice</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Notifications -->
+      <section class="settings-section">
+        <div class="settings-card">
+          <div class="settings-card-header">
+            <span class="settings-icon">🔔</span>
+            <div>
+              <h3>Notifications</h3>
+              <p class="muted tiny">Choose what alerts you receive</p>
+            </div>
+          </div>
+          <div class="settings-body">
+            <div class="settings-row toggle-row">
+              <div>
+                <label>High Stress Alerts</label>
+                <p class="muted tiny">Notify when prediction is High</p>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" id="notifyHigh" checked />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="settings-row toggle-row">
+              <div>
+                <label>Medium Stress Alerts</label>
+                <p class="muted tiny">Notify when prediction is Medium</p>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" id="notifyMedium" />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="settings-row toggle-row">
+              <div>
+                <label>Show Toast on Prediction</label>
+                <p class="muted tiny">Pop-up banner after each prediction</p>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" id="notifyToast" checked />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Display -->
+      <section class="settings-section">
+        <div class="settings-card">
+          <div class="settings-card-header">
+            <span class="settings-icon">🎨</span>
+            <div>
+              <h3>Display</h3>
+              <p class="muted tiny">Appearance and language preferences</p>
+            </div>
+          </div>
+          <div class="settings-body">
+            <div class="settings-row">
+              <label>Language</label>
+              <select id="displayLanguage">
+                <option value="en">English</option>
+                <option value="mr">Marathi (मराठी)</option>
+                <option value="hi">Hindi (हिन्दी)</option>
+              </select>
+            </div>
+            <div class="settings-row toggle-row">
+              <div>
+                <label>Dark Mode</label>
+                <p class="muted tiny">Switch to a darker colour scheme</p>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" id="darkMode" />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- About / System -->
+      <section class="settings-section">
+        <div class="settings-card">
+          <div class="settings-card-header">
+            <span class="settings-icon">ℹ️</span>
+            <div>
+              <h3>About System</h3>
+              <p class="muted tiny">Version and model information</p>
+            </div>
+          </div>
+          <div class="settings-body">
+            <div class="settings-info-grid">
+              <div class="info-tile"><div class="info-tile-label">App Version</div><div class="info-tile-value">v2.0.0</div></div>
+              <div class="info-tile"><div class="info-tile-label">ML Model</div><div class="info-tile-value">GradientBoosting</div></div>
+              <div class="info-tile"><div class="info-tile-label">Training Data</div><div class="info-tile-value">2,336 samples</div></div>
+              <div class="info-tile"><div class="info-tile-label">Test Accuracy</div><div class="info-tile-value">74.8%</div></div>
+              <div class="info-tile"><div class="info-tile-label">Region</div><div class="info-tile-value">Jalgaon, Maharashtra</div></div>
+              <div class="info-tile"><div class="info-tile-label">Last Trained</div><div class="info-tile-value" id="lastTrained">—</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Save / Reset -->  
+      <section class="settings-section">
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <button class="btn primary" onclick="saveSettings()">💾 Save All Settings</button>
+          <button class="btn ghost" onclick="resetSettings()">↺ Reset to Defaults</button>
+          <a href="dashboard.html" class="btn ghost">← Back to Dashboard</a>
+        </div>
+      </section>
+
+    </div><!-- /main-content -->
+  </div><!-- /dashboard-container -->
+
+  <!-- Chat Support Widget -->
+  <div id="chatWidget" class="chat-widget" aria-hidden="true">
+    <button id="chatToggle" class="chat-toggle" aria-label="Open support chat" onclick="toggleChat()">💬</button>
+  </div>
+  <div id="chatPanel" class="chat-panel" role="dialog" aria-label="Support chat" style="display:none">
+    <div class="chat-header">👤 Support Chat <button class="btn ghost" onclick="toggleChat()">✖</button></div>
+    <div id="chatMessages" class="chat-messages"></div>
+    <form id="chatForm" onsubmit="sendChat(event)" class="chat-form">
+      <input id="chatInput" autocomplete="off" placeholder="Describe your issue or ask a question..." />
+      <button type="submit" class="btn primary">Send</button>
+    </form>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    const LS = key => localStorage.getItem(key);
+    const SS = (key, val) => localStorage.setItem(key, val);
+
+    const I18N = {
+      en: {
+        pageTitle: '⚙️ Settings',
+        pageSubtitle: 'Manage your profile, prediction defaults, and preferences',
+        profile: 'Profile',
+        profileSub: 'Your personal information',
+        predDefaults: 'Prediction Defaults',
+        predDefaultsSub: 'Pre-fill prediction form with your most common values',
+        voice: 'Voice & Accessibility',
+        voiceSub: 'Speech announcements when a prediction result is shown',
+        notifications: 'Notifications',
+        notificationsSub: 'Choose what alerts you receive',
+        display: 'Display',
+        displaySub: 'Appearance and language preferences',
+        about: 'About System',
+        aboutSub: 'Version and model information',
+        fullName: 'Full Name',
+        email: 'Email Address',
+        phone: 'Phone Number',
+        org: 'Organisation / Farm Name',
+        village: 'Default Village',
+        crop: 'Default Crop Type',
+        electricity: 'Default Electricity Usage Level',
+        tanker: 'Default Tanker Demand (per month)',
+        rainfallGap: 'Default Rainfall Gap (days)',
+        voiceEnable: 'Enable Voice Announcements',
+        voiceEnableSub: 'Reads out the stress level after each prediction',
+        speechRate: 'Speech Rate',
+        testVoice: '🔊 Test Voice',
+        highAlert: 'High Stress Alerts',
+        highAlertSub: 'Notify when prediction is High',
+        mediumAlert: 'Medium Stress Alerts',
+        mediumAlertSub: 'Notify when prediction is Medium',
+        toastAlert: 'Show Toast on Prediction',
+        toastAlertSub: 'Pop-up banner after each prediction',
+        language: 'Language',
+        darkMode: 'Dark Mode',
+        darkModeSub: 'Switch to a darker colour scheme',
+        saveBtn: '💾 Save All Settings',
+        resetBtn: '↺ Reset to Defaults',
+        backBtn: '← Back to Dashboard',
+        resetConfirm: 'Reset all settings to defaults?',
+        voiceEnableFirst: 'Enable voice first.',
+        speechNotSupported: 'Speech not supported in this browser.',
+        toastSaved: '✅ Settings saved!',
+        toastReset: '↺ Settings reset to defaults',
+      },
+      mr: {
+        pageTitle: '⚙️ सेटिंग्ज',
+        pageSubtitle: 'आपली प्रोफाइल, अंदाज डीफॉल्ट्स आणि प्राधान्ये व्यवस्थापित करा',
+        profile: 'प्रोफाइल',
+        profileSub: 'आपली वैयक्तिक माहिती',
+        predDefaults: 'अंदाज डीफॉल्ट्स',
+        predDefaultsSub: 'आपल्या सामान्य मूल्यांनी अंदाज फॉर्म भरून ठेवा',
+        voice: 'आवाज आणि सुलभता',
+        voiceSub: 'अंदाजानंतर आवाजात सूचना',
+        notifications: 'सूचना',
+        notificationsSub: 'कोणत्या सूचना घ्यायच्या ते निवडा',
+        display: 'डिस्प्ले',
+        displaySub: 'दिसणे आणि भाषा प्राधान्ये',
+        about: 'सिस्टम माहिती',
+        aboutSub: 'आवृत्ती आणि मॉडेल माहिती',
+        fullName: 'पूर्ण नाव',
+        email: 'ईमेल पत्ता',
+        phone: 'फोन नंबर',
+        org: 'संस्था / शेताचे नाव',
+        village: 'डीफॉल्ट गाव',
+        crop: 'डीफॉल्ट पिक प्रकार',
+        electricity: 'डीफॉल्ट वीज वापर पातळी',
+        tanker: 'डीफॉल्ट टँकर मागणी (प्रति महिना)',
+        rainfallGap: 'डीफॉल्ट पावसाचा खंड (दिवस)',
+        voiceEnable: 'आवाज सूचना सक्षम करा',
+        voiceEnableSub: 'प्रत्येक अंदाजानंतर जोखीम पातळी वाचून दाखवते',
+        speechRate: 'बोलण्याचा वेग',
+        testVoice: '🔊 आवाज चाचणी',
+        highAlert: 'उच्च जोखीम सूचना',
+        highAlertSub: 'अंदाज High असल्यास सूचना द्या',
+        mediumAlert: 'मध्यम जोखीम सूचना',
+        mediumAlertSub: 'अंदाज Medium असल्यास सूचना द्या',
+        toastAlert: 'अंदाजानंतर टोस्ट दाखवा',
+        toastAlertSub: 'प्रत्येक अंदाजानंतर पॉप-अप बॅनर',
+        language: 'भाषा',
+        darkMode: 'डार्क मोड',
+        darkModeSub: 'गडद रंग थीम सक्षम करा',
+        saveBtn: '💾 सर्व सेटिंग्ज जतन करा',
+        resetBtn: '↺ डीफॉल्टवर रीसेट करा',
+        backBtn: '← डॅशबोर्डवर परत',
+        resetConfirm: 'सर्व सेटिंग्ज डीफॉल्टवर रीसेट करायच्या का?',
+        voiceEnableFirst: 'प्रथम आवाज सक्षम करा.',
+        speechNotSupported: 'या ब्राउझरमध्ये आवाज सुविधा उपलब्ध नाही.',
+        toastSaved: '✅ सेटिंग्ज जतन झाल्या!',
+        toastReset: '↺ सेटिंग्ज डीफॉल्टवर रीसेट झाल्या',
+      },
+      hi: {
+        pageTitle: '⚙️ सेटिंग्स',
+        pageSubtitle: 'अपनी प्रोफाइल, प्रिडिक्शन डिफॉल्ट्स और पसंद सेट करें',
+        profile: 'प्रोफाइल',
+        profileSub: 'आपकी व्यक्तिगत जानकारी',
+        predDefaults: 'प्रिडिक्शन डिफॉल्ट्स',
+        predDefaultsSub: 'आपके सामान्य मानों से फॉर्म पहले से भरें',
+        voice: 'आवाज़ और सुलभता',
+        voiceSub: 'प्रिडिक्शन के बाद आवाज में घोषणा',
+        notifications: 'सूचनाएं',
+        notificationsSub: 'कौन सी सूचनाएं चाहिए चुनें',
+        display: 'डिस्प्ले',
+        displaySub: 'दिखावट और भाषा प्राथमिकताएं',
+        about: 'सिस्टम जानकारी',
+        aboutSub: 'वर्जन और मॉडल जानकारी',
+        fullName: 'पूरा नाम',
+        email: 'ईमेल पता',
+        phone: 'फोन नंबर',
+        org: 'संस्था / फार्म का नाम',
+        village: 'डिफॉल्ट गांव',
+        crop: 'डिफॉल्ट फसल प्रकार',
+        electricity: 'डिफॉल्ट बिजली उपयोग स्तर',
+        tanker: 'डिफॉल्ट टैंकर मांग (प्रति माह)',
+        rainfallGap: 'डिफॉल्ट वर्षा अंतर (दिन)',
+        voiceEnable: 'आवाज़ घोषणा सक्षम करें',
+        voiceEnableSub: 'हर प्रिडिक्शन के बाद जोखिम स्तर बोलकर सुनाएं',
+        speechRate: 'बोलने की गति',
+        testVoice: '🔊 आवाज जांचें',
+        highAlert: 'उच्च तनाव अलर्ट',
+        highAlertSub: 'जब प्रिडिक्शन High हो तो सूचित करें',
+        mediumAlert: 'मध्यम तनाव अलर्ट',
+        mediumAlertSub: 'जब प्रिडिक्शन Medium हो तो सूचित करें',
+        toastAlert: 'प्रिडिक्शन पर टोस्ट दिखाएं',
+        toastAlertSub: 'हर प्रिडिक्शन के बाद पॉप-अप बैनर',
+        language: 'भाषा',
+        darkMode: 'डार्क मोड',
+        darkModeSub: 'गहरे रंग थीम पर स्विच करें',
+        saveBtn: '💾 सभी सेटिंग्स सेव करें',
+        resetBtn: '↺ डिफॉल्ट पर रीसेट करें',
+        backBtn: '← डैशबोर्ड पर वापस',
+        resetConfirm: 'क्या सभी सेटिंग्स को डिफॉल्ट पर रीसेट करें?',
+        voiceEnableFirst: 'पहले आवाज सक्षम करें।',
+        speechNotSupported: 'इस ब्राउज़र में स्पीच सपोर्ट नहीं है।',
+        toastSaved: '✅ सेटिंग्स सेव हो गईं!',
+        toastReset: '↺ सेटिंग्स डिफॉल्ट पर रीसेट हो गईं',
+      }
+    };
+
+    let activeLang = LS('set_language') || 'en';
+
+    function tr(key) {
+      const langPack = I18N[activeLang] || I18N.en;
+      return langPack[key] || I18N.en[key] || key;
+    }
+
+    function setText(selector, text) {
+      const el = document.querySelector(selector);
+      if (el) el.textContent = text;
+    }
+
+    function applyLanguage(lang) {
+      activeLang = I18N[lang] ? lang : 'en';
+      document.documentElement.lang = activeLang;
+
+      setText('.dash-head h1', tr('pageTitle'));
+      setText('.dash-head .muted', tr('pageSubtitle'));
+
+      const cards = document.querySelectorAll('.settings-card-header h3');
+      const cardSubs = document.querySelectorAll('.settings-card-header .muted.tiny');
+      if (cards[0]) cards[0].textContent = tr('profile');
+      if (cards[1]) cards[1].textContent = tr('predDefaults');
+      if (cards[2]) cards[2].textContent = tr('voice');
+      if (cards[3]) cards[3].textContent = tr('notifications');
+      if (cards[4]) cards[4].textContent = tr('display');
+      if (cards[5]) cards[5].textContent = tr('about');
+
+      if (cardSubs[0]) cardSubs[0].textContent = tr('profileSub');
+      if (cardSubs[1]) cardSubs[1].textContent = tr('predDefaultsSub');
+      if (cardSubs[2]) cardSubs[2].textContent = tr('voiceSub');
+      if (cardSubs[3]) cardSubs[3].textContent = tr('notificationsSub');
+      if (cardSubs[4]) cardSubs[4].textContent = tr('displaySub');
+      if (cardSubs[5]) cardSubs[5].textContent = tr('aboutSub');
+
+      const labels = document.querySelectorAll('.settings-row > label');
+      if (labels[0]) labels[0].textContent = tr('fullName');
+      if (labels[1]) labels[1].textContent = tr('email');
+      if (labels[2]) labels[2].textContent = tr('phone');
+      if (labels[3]) labels[3].textContent = tr('org');
+      if (labels[4]) labels[4].textContent = tr('village');
+      if (labels[5]) labels[5].textContent = tr('crop');
+      if (labels[6]) labels[6].textContent = tr('electricity');
+      if (labels[7]) labels[7].textContent = tr('tanker');
+      if (labels[8]) labels[8].textContent = tr('rainfallGap');
+      if (labels[9]) labels[9].textContent = tr('speechRate');
+      if (labels[10]) labels[10].textContent = tr('language');
+
+      // Only target descriptive text on the left side, not the switch control label.
+      const toggleLabels = document.querySelectorAll('.toggle-row > div > label');
+      const toggleSubs = document.querySelectorAll('.toggle-row > div > .muted.tiny');
+      if (toggleLabels[0]) toggleLabels[0].textContent = tr('voiceEnable');
+      if (toggleLabels[1]) toggleLabels[1].textContent = tr('highAlert');
+      if (toggleLabels[2]) toggleLabels[2].textContent = tr('mediumAlert');
+      if (toggleLabels[3]) toggleLabels[3].textContent = tr('toastAlert');
+      if (toggleLabels[4]) toggleLabels[4].textContent = tr('darkMode');
+
+      if (toggleSubs[0]) toggleSubs[0].textContent = tr('voiceEnableSub');
+      if (toggleSubs[1]) toggleSubs[1].textContent = tr('highAlertSub');
+      if (toggleSubs[2]) toggleSubs[2].textContent = tr('mediumAlertSub');
+      if (toggleSubs[3]) toggleSubs[3].textContent = tr('toastAlertSub');
+      if (toggleSubs[4]) toggleSubs[4].textContent = tr('darkModeSub');
+
+      setText('.settings-body .btn.ghost', tr('testVoice'));
+
+      const actionButtons = document.querySelectorAll('section.settings-section:last-of-type .btn');
+      if (actionButtons[0]) actionButtons[0].textContent = tr('saveBtn');
+      if (actionButtons[1]) actionButtons[1].textContent = tr('resetBtn');
+      if (actionButtons[2]) actionButtons[2].textContent = tr('backBtn');
+    }
+
+    // ── Load saved settings into form ──────────────────────────────
+    function loadSettings() {
+      // Profile
+      document.getElementById('profileName').value  = LS('set_name')  || '';
+      document.getElementById('profileEmail').value = LS('set_email') || '';
+      document.getElementById('profilePhone').value = LS('set_phone') || '';
+      document.getElementById('profileOrg').value   = LS('set_org')   || '';
+
+      // Prediction defaults
+      const selVil = document.getElementById('defaultVillage');
+      const saved  = LS('set_village') || '';
+      for(let o of selVil.options) if(o.value === saved) o.selected = true;
+
+      setSelectVal('defaultCrop',        LS('set_crop')        || 'Sugarcane');
+      setSelectVal('defaultElectricity', LS('set_electricity') || 'Low');
+      document.getElementById('defaultTanker').value      = LS('set_tanker')      || '';
+      document.getElementById('defaultRainfallGap').value = LS('set_rainfall_gap') || '';
+
+      // Voice
+      const voiceOn = LS('voice_enabled');
+      document.getElementById('voiceEnabled').checked = voiceOn === null ? true : voiceOn === 'true';
+      const rate = LS('set_speech_rate') || '0.95';
+      document.getElementById('speechRate').value   = rate;
+      document.getElementById('speechRateVal').textContent = parseFloat(rate).toFixed(2) + '×';
+
+      // Notifications
+      document.getElementById('notifyHigh').checked   = LS('set_notify_high')   !== 'false';
+      document.getElementById('notifyMedium').checked = LS('set_notify_medium') === 'true';
+      document.getElementById('notifyToast').checked  = LS('set_notify_toast')  !== 'false';
+
+      // Display
+      setSelectVal('displayLanguage', LS('set_language') || 'en');
+      applyLanguage(LS('set_language') || 'en');
+      const dark = LS('set_dark') === 'true';
+      document.getElementById('darkMode').checked = dark;
+      if(dark) document.body.classList.add('dark');
+
+      // About
+      document.getElementById('lastTrained').textContent = LS('set_last_trained') || new Date().toLocaleDateString();
+    }
+
+    function setSelectVal(id, val) {
+      const sel = document.getElementById(id);
+      for(let o of sel.options) if(o.value === val || o.text === val) { o.selected = true; break; }
+    }
+
+    // ── Save ───────────────────────────────────────────────────────
+    function saveSettings() {
+      SS('set_name',  document.getElementById('profileName').value);
+      SS('set_email', document.getElementById('profileEmail').value);
+      SS('set_phone', document.getElementById('profilePhone').value);
+      SS('set_org',   document.getElementById('profileOrg').value);
+
+      SS('set_village',     document.getElementById('defaultVillage').value);
+      SS('set_crop',        document.getElementById('defaultCrop').value);
+      SS('set_electricity', document.getElementById('defaultElectricity').value);
+      SS('set_tanker',      document.getElementById('defaultTanker').value);
+      SS('set_rainfall_gap',document.getElementById('defaultRainfallGap').value);
+
+      const voiceOn = document.getElementById('voiceEnabled').checked;
+      SS('voice_enabled', String(voiceOn));
+      SS('set_speech_rate', document.getElementById('speechRate').value);
+
+      SS('set_notify_high',   String(document.getElementById('notifyHigh').checked));
+      SS('set_notify_medium', String(document.getElementById('notifyMedium').checked));
+      SS('set_notify_toast',  String(document.getElementById('notifyToast').checked));
+
+      const selectedLanguage = document.getElementById('displayLanguage').value;
+      SS('set_language', selectedLanguage);
+      applyLanguage(selectedLanguage);
+      const dark = document.getElementById('darkMode').checked;
+      SS('set_dark', String(dark));
+      document.body.classList.toggle('dark', dark);
+
+      showSaveToast(tr('toastSaved'));
+    }
+
+    // ── Reset ──────────────────────────────────────────────────────
+    function resetSettings() {
+      if(!confirm(tr('resetConfirm'))) return;
+      ['set_name','set_email','set_phone','set_org',
+       'set_village','set_crop','set_electricity','set_tanker','set_rainfall_gap',
+       'voice_enabled','voice_user_gesture','set_speech_rate',
+       'set_notify_high','set_notify_medium','set_notify_toast',
+       'set_language','set_dark'
+      ].forEach(k => localStorage.removeItem(k));
+      loadSettings();
+      showSaveToast(tr('toastReset'));
+    }
+
+    // ── Toast ──────────────────────────────────────────────────────
+    function showSaveToast(msg) {
+      const t = document.getElementById('saveToast');
+      t.textContent = msg || '✅ Settings saved!';
+      t.style.display = 'block';
+      t.classList.add('show');
+      clearTimeout(t._tid);
+      t._tid = setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.style.display='none', 300); }, 2500);
+    }
+
+    // ── Speech rate live label ─────────────────────────────────────
+    document.getElementById('speechRate').addEventListener('input', function() {
+      document.getElementById('speechRateVal').textContent = parseFloat(this.value).toFixed(2) + '×';
+    });
+
+    // ── Dark mode live toggle ──────────────────────────────────────
+    document.getElementById('darkMode').addEventListener('change', function() {
+      document.body.classList.toggle('dark', this.checked);
+    });
+
+    // ── Test voice ─────────────────────────────────────────────────
+    function testVoice() {
+      if (!document.getElementById('voiceEnabled').checked) { alert(tr('voiceEnableFirst')); return; }
+      if (!('speechSynthesis' in window)) { alert(tr('speechNotSupported')); return; }
+      const rate = parseFloat(document.getElementById('speechRate').value) || 0.95;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance('Water stress level: Medium. Reduce water usage and monitor rainfall.');
+      u.lang = 'en-IN'; u.rate = rate;
+      const voices = window.speechSynthesis.getVoices();
+      const v = voices.find(v=>/en-?in|india/i.test(v.lang)) || voices.find(v=>/^en/i.test(v.lang));
+      if(v) u.voice = v;
+      window.speechSynthesis.speak(u);
+    }
+
+    document.getElementById('displayLanguage').addEventListener('change', function() {
+      applyLanguage(this.value);
+    });
+
+    loadSettings();
+  </script>
+</body>
+</html>

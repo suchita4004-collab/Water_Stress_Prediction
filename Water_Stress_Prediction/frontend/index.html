@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Water Stress Prediction | Smart Farming Solutions</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://kit.fontawesome.com/a2d9b5f2d6.js" crossorigin="anonymous"></script>
+</head>
+<body>
+  <!-- Hero Banner with Background -->
+  <div class="hero-banner">
+    <div class="banner-content">
+      <h1 class="banner-title">🌾 Water Stress Prediction System</h1>
+      <p class="banner-subtitle">AI-Powered Solutions for Sustainable Agriculture</p>
+    </div>
+  </div>
+
+  <main class="hero">
+    <div class="hero-left">
+      <div class="brand">
+        <div class="logo">💧</div>
+        <div>
+          <h2>Quick Prediction</h2>
+          <p class="muted">Predict water stress risk in real-time with AI</p>
+        </div>
+      </div>
+
+      <form id="predictForm" class="form-card" onsubmit="handlePredict(event)" autocomplete="on">
+        <div class="form-header">
+          <div>
+            <strong>Enter Farm Details</strong>
+            <div class="muted tiny">Estimate water stress risk in seconds</div>
+          </div>
+          <div class="model-badge">🤖 RandomForest v1</div>
+        </div>
+
+        <div class="form-row">
+          <label for="village">Village <span class="muted small">required</span></label>
+          <input id="village" list="village-list" type="text" placeholder="e.g. Pachora" required />
+          <datalist id="village-list">
+            <option>Pachora</option><option>Jamner</option><option>Raver</option>
+            <option>Dharangaon</option><option>Amalner</option><option>Chopda</option>
+            <option>Parola</option><option>Bhusawal</option><option>Erandol</option>
+            <option>Yawal</option><option>Jalgaon</option><option>Nandurbar</option>
+          </datalist>
+        </div>
+
+        <div class="form-row">
+          <label for="crop">Crop Type</label>
+          <select id="crop" aria-label="crop type">
+            <option>Sugarcane</option><option>Cotton</option><option>Soybean</option>
+            <option>Wheat</option><option>Rice</option><option>Other</option>
+          </select>
+        </div>
+
+        <div class="form-row split">
+          <div>
+            <label for="rainfall_gap">Rainfall Gap (days)</label>
+            <input id="rainfall_gap" type="number" min="0" placeholder="e.g. 30" required />
+          </div>
+          <div>
+            <label for="electricity">Electricity Usage (kWh)</label>
+            <input id="electricity" type="number" min="0" placeholder="e.g. 120" />
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="predictBtn" type="submit" class="btn primary">
+            <span class="btn-text">🔮 Predict</span>
+            <span class="spinner" aria-hidden></span>
+          </button>
+          <button type="button" class="btn ghost" onclick="openDashboardSample()">📊 Demo</button>
+        </div>
+
+        <p id="formError" class="error" aria-live="polite"></p>
+        <p class="muted tiny">💡 Pro tip: selecting a village from the list centers the map precisely.</p>
+      </form>
+
+      <!-- Result panel for index page -->
+      <div id="indexResult" class="result-panel" style="margin-top:18px; display:none">
+        <h3>✅ Prediction Result</h3>
+        <p><strong id="indexPrediction">-</strong> <span id="indexConfidence" class="muted small"> </span></p>
+        <pre id="indexProbabilities" class="muted tiny" style="white-space:pre-wrap">-</pre>
+        <div style="margin-top:8px">
+          <button class="btn ghost" onclick="window.location.href='/dashboard.html'">📊 Open Dashboard</button>
+        </div>
+      </div>
+    </div>
+
+    <aside class="hero-right">
+      <div class="info-card featured">
+        <div class="info-icon">🌍</div>
+        <h3>Why Choose Us?</h3>
+        <ul class="feature-list">
+          <li><i class="fas fa-check-circle"></i> Real-time Predictions</li>
+          <li><i class="fas fa-check-circle"></i> Village-based Analytics</li>
+          <li><i class="fas fa-check-circle"></i> Smart Recommendations</li>
+          <li><i class="fas fa-check-circle"></i> Easy to Use</li>
+        </ul>
+      </div>
+      <div class="stats-card">
+        <div class="stat">
+          <div class="stat-value">2000+</div>
+          <div class="stat-label">Villages</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">99%</div>
+          <div class="stat-label">Accurate</div>
+        </div>
+      </div>
+      <div class="illustration-box">
+        <svg viewBox="0 0 200 200" class="farmer-svg">
+          <circle cx="100" cy="50" r="25" fill="#d4a574"/>
+          <rect x="80" y="80" width="40" height="50" fill="#8B4513" rx="5"/>
+          <rect x="70" y="75" width="60" height="8" fill="#FFD700" rx="2"/>
+          <line x1="100" y1="30" x2="100" y2="0" stroke="#90EE90" stroke-width="3"/>
+          <circle cx="100" cy="10" r="12" fill="#228B22"/>
+        </svg>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Features Section -->
+  <section class="features-section">
+    <h2>🎯 Key Features</h2>
+    <div class="features-grid">
+      <div class="feature-box">
+        <div class="feature-icon">📊</div>
+        <h3>Data Analytics</h3>
+        <p>Advanced ML models trained on 2000+ villages for accurate predictions</p>
+      </div>
+      <div class="feature-box">
+        <div class="feature-icon">🗺️</div>
+        <h3>Interactive Maps</h3>
+        <p>Visualize water stress patterns across different villages and regions</p>
+      </div>
+      <div class="feature-box">
+        <div class="feature-icon">📈</div>
+        <h3>Trend Analysis</h3>
+        <p>Track seasonal patterns and predict future water stress levels</p>
+      </div>
+      <div class="feature-box">
+        <div class="feature-icon">💡</div>
+        <h3>Smart Insights</h3>
+        <p>Get actionable recommendations to optimize crop water management</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="cta-section">
+    <div class="cta-content">
+      <h2>🚀 Ready to Optimize Your Farm?</h2>
+      <p>Start predicting water stress and improve your crop yields today</p>
+      <div class="cta-buttons">
+        <button class="btn primary large" onclick="document.querySelector('#predictForm').scrollIntoView({behavior: 'smooth'})">Get Started</button>
+        <button class="btn ghost large" onclick="openDashboardSample()">View Dashboard</button>
+      </div>
+    </div>
+    <div class="cta-image">🌾🌧️</div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-col">
+        <h4>💧 Water Stress Predictor</h4>
+        <p>Smart farming solutions powered by AI</p>
+      </div>
+      <div class="footer-col">
+        <h4>Features</h4>
+        <ul>
+          <li><a href="#predict">Real-time Prediction</a></li>
+          <li><a href="/dashboard.html">Dashboard</a></li>
+          <li><a href="#features">Analytics</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Learn More</h4>
+        <ul>
+          <li><a href="#">Documentation</a></li>
+          <li><a href="#">API Reference</a></li>
+          <li><a href="#">Support</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 Water Stress Prediction System. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast"></div>
+  <script src="script.js"></script>
+</body>
+</html>

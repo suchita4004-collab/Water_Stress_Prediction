@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Admin Support - Water Stress Prediction</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="dashboard-container">
+    <!-- Sidebar -->
+    <nav class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">💧</div>
+        <h3>Water Stress</h3>
+      </div>
+      <ul class="sidebar-menu">
+        <li><a href="dashboard.html" class="sidebar-link">📊 Dashboard</a></li>
+        <li><a href="index.html" class="sidebar-link">🔮 Predict</a></li>
+        <li><a href="reports.html" class="sidebar-link">📄 Reports</a></li>
+        <li><a href="settings.html" class="sidebar-link">⚙️ Settings</a></li>
+        <li><a href="admin_support.html" class="sidebar-link active">💬 Support Tickets</a></li>
+        <li><a href="login.html" class="sidebar-link">Logout</a></li>
+      </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <header class="dash-head">
+        <h1>💬 Support Tickets & Admin Chat</h1>
+        <p class="muted">Manage user support requests and send responses</p>
+      </header>
+
+      <!-- Tickets Summary -->
+      <section class="info-cards">
+        <div class="card">
+          <h3>📋 Total Tickets</h3>
+          <p id="totalTickets">0</p>
+        </div>
+        <div class="card">
+          <h3>⏳ Open Tickets</h3>
+          <p id="openTickets">0</p>
+        </div>
+        <div class="card">
+          <h3>✅ Resolved</h3>
+          <p id="resolvedTickets">0</p>
+        </div>
+        <div class="card">
+          <h3>🔴 Urgent</h3>
+          <p id="urgentTickets">0</p>
+        </div>
+      </section>
+
+      <!-- Filter & Sort -->
+      <section style="margin-bottom: 24px; padding: 0 16px;">
+        <div style="display: flex; gap: 16px; flex-wrap: wrap; align-items: center;">
+          <select id="filterStatus" onchange="loadTickets()" style="padding: 8px 12px; border: 1px solid #e5e7eb; border-radius: 6px;">
+            <option value="">All Status</option>
+            <option value="open">Open</option>
+            <option value="resolved">Resolved</option>
+          </select>
+          <select id="filterCategory" onchange="loadTickets()" style="padding: 8px 12px; border: 1px solid #e5e7eb; border-radius: 6px;">
+            <option value="">All Categories</option>
+            <option value="urgent">Urgent</option>
+            <option value="general">General</option>
+          </select>
+          <button class="btn small ghost" onclick="loadTickets()">🔄 Refresh</button>
+        </div>
+      </section>
+
+      <!-- Tickets List -->
+      <section style="overflow-x: auto;">
+        <table class="table-support" id="ticketsTable">
+          <thead>
+            <tr>
+              <th>Ticket ID</th>
+              <th>User</th>
+              <th>Category</th>
+              <th>Message</th>
+              <th>Submitted</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="ticketsBody">
+            <tr><td colspan="7" style="text-align:center;padding:24px;color:#6b7280">No support tickets yet.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Ticket Detail Modal -->
+      <div id="ticketModal" class="modal" style="display:none">
+        <div class="modal-content" style="width:90%;max-width:500px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+            <h2 id="modalTitle">Ticket Details</h2>
+            <button class="btn ghost" onclick="closeModal()">✖</button>
+          </div>
+          
+          <div id="ticketDetail" style="margin-bottom:24px">
+            <!-- Populated by JS -->
+          </div>
+
+          <div style="border-top: 1px solid #e5e7eb; padding-top: 16px;">
+            <h3 style="margin-bottom:12px">Admin Response</h3>
+            <textarea id="adminResponse" placeholder="Type your response..." style="width:100%;padding:12px;border:1px solid #e5e7eb;border-radius:6px;font-family:inherit;min-height:100px;resize:vertical"></textarea>
+            <div style="display:flex;gap:8px;margin-top:12px">
+              <button class="btn primary" onclick="submitResponse()">📤 Send Response</button>
+              <button class="btn ghost" onclick="closeModal()">Cancel</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Overlay -->
+      <div id="modalOverlay" class="modal-overlay" onclick="closeModal()" style="display:none"></div>
+
+    </div><!-- /main-content -->
+  </div><!-- /dashboard-container -->
+
+  <div id="toast" class="toast"></div>
+
+  <script src="script.js"></script>
+  <script>
+    const tr = (k, fallback='') => (window.WSP_I18N && window.WSP_I18N.t ? window.WSP_I18N.t(k) : (fallback || k));
+
+    // Check admin access
+    if (localStorage.getItem('adminLoggedIn') !== 'true') {
+      alert(tr('adminAccessRequired', 'Admin access required'));
+      window.location.href = 'login.html';
+    }
+
+    let currentTicketId = null;
+
+    function showToast(msg, duration=2200){
+      const t = document.getElementById('toast');
+      if(!t) return;
+      t.innerText = msg; t.classList.add('show');
+      clearTimeout(t._timeout); t._timeout = setTimeout(()=>t.classList.remove('show'), duration);
+    }
+
+    function loadTickets() {
+      const tickets = JSON.parse(localStorage.getItem('support_tickets') || '[]');
+      const statusFilter = document.getElementById('filterStatus').value;
+      const categoryFilter = document.getElementById('filterCategory').value;
+
+      // Filter tickets
+      let filtered = tickets;
+      if(statusFilter) filtered = filtered.filter(t => t.status === statusFilter);
+      if(categoryFilter) filtered = filtered.filter(t => t.category === categoryFilter);
+
+      // Update stats
+      const openCount = tickets.filter(t => t.status === 'open').length;
+      const resolvedCount = tickets.filter(t => t.status === 'resolved').length;
+      const urgentCount = tickets.filter(t => t.category === 'urgent').length;
+
+      document.getElementById('totalTickets').textContent = tickets.length;
+      document.getElementById('openTickets').textContent = openCount;
+      document.getElementById('resolvedTickets').textContent = resolvedCount;
+      document.getElementById('urgentTickets').textContent = urgentCount;
+
+      // Populate table
+      const tbody = document.getElementById('ticketsBody');
+      if(filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:24px;color:#6b7280">' + tr('noTicketsMatch', 'No tickets match filters.') + '</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = '';
+      filtered.forEach(ticket => {
+        const dt = new Date(ticket.timestamp);
+        const timeStr = dt.toLocaleDateString() + ' ' + dt.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+        const statusBadge = `<span class="badge ${ticket.status === 'open' ? 'high' : 'low'}">${ticket.status === 'open' ? '⏳ Open' : '✅ Resolved'}</span>`;
+        const categoryBadge = `<span class="badge ${ticket.category === 'urgent' ? 'high' : 'medium'}">${ticket.category === 'urgent' ? '🔴 Urgent' : '📋 General'}</span>`;
+
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td><strong>#${ticket.id.toString().slice(-5).toUpperCase()}</strong></td>
+          <td>${ticket.userName || 'Unknown'}</td>
+          <td>${categoryBadge}</td>
+          <td style="max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${ticket.message}</td>
+          <td style="font-size:0.85em;color:#6b7280">${timeStr}</td>
+          <td>${statusBadge}</td>
+          <td><button class="btn small primary" onclick="openTicketDetail(${ticket.id})">📖 View</button></td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    function openTicketDetail(ticketId) {
+      const tickets = JSON.parse(localStorage.getItem('support_tickets') || '[]');
+      const ticket = tickets.find(t => t.id === ticketId);
+      if(!ticket) return;
+
+      currentTicketId = ticketId;
+      const dt = new Date(ticket.timestamp);
+      const timeStr = dt.toLocaleDateString() + ' ' + dt.toLocaleTimeString();
+
+      let detailHTML = `
+        <div style="background:#f3f4f6;padding:12px;border-radius:6px;margin-bottom:12px">
+          <div><strong>Ticket ID:</strong> #${ticket.id.toString().slice(-5).toUpperCase()}</div>
+          <div><strong>User:</strong> ${ticket.userName || 'Unknown'}</div>
+          <div><strong>Category:</strong> ${ticket.category}</div>
+          <div><strong>Submitted:</strong> ${timeStr}</div>
+          <div><strong>Status:</strong> ${ticket.status}</div>
+        </div>
+        <div style="margin-bottom:12px">
+          <strong>User Message:</strong>
+          <div style="background:#fff;padding:12px;border:1px solid #e5e7eb;border-radius:6px;margin-top:8px;white-space:pre-wrap;word-break:break-word">${ticket.message}</div>
+        </div>
+      `;
+
+      if(ticket.responses && ticket.responses.length > 0) {
+        detailHTML += '<div style="margin-bottom:12px"><strong>Admin Responses:</strong>';
+        ticket.responses.forEach((resp, idx) => {
+          const respTime = new Date(resp.timestamp).toLocaleString();
+          detailHTML += `
+            <div style="background:#dbeafe;padding:12px;border-radius:6px;margin-top:8px">
+              <div style="font-size:0.85em;color:#0369a1;margin-bottom:8px">${respTime}</div>
+              <div style="white-space:pre-wrap;word-break:break-word">${resp.text}</div>
+            </div>
+          `;
+        });
+        detailHTML += '</div>';
+      }
+
+      document.getElementById('ticketDetail').innerHTML = detailHTML;
+      document.getElementById('adminResponse').value = '';
+      document.getElementById('modalTitle').textContent = 'Ticket #' + ticket.id.toString().slice(-5).toUpperCase();
+      document.getElementById('ticketModal').style.display = 'flex';
+      document.getElementById('modalOverlay').style.display = 'block';
+    }
+
+    function closeModal() {
+      document.getElementById('ticketModal').style.display = 'none';
+      document.getElementById('modalOverlay').style.display = 'none';
+      currentTicketId = null;
+    }
+
+    function submitResponse() {
+      const responseText = document.getElementById('adminResponse').value.trim();
+      if(!responseText) { alert(tr('enterResponse', 'Please enter a response')); return; }
+
+      const tickets = JSON.parse(localStorage.getItem('support_tickets') || '[]');
+      const ticketIdx = tickets.findIndex(t => t.id === currentTicketId);
+      if(ticketIdx === -1) return;
+
+      if(!tickets[ticketIdx].responses) tickets[ticketIdx].responses = [];
+      tickets[ticketIdx].responses.push({
+        timestamp: new Date().toISOString(),
+        text: responseText,
+        by: localStorage.getItem('adminName') || 'Admin'
+      });
+      tickets[ticketIdx].status = 'resolved';
+
+      localStorage.setItem('support_tickets', JSON.stringify(tickets));
+      showToast('✅ ' + tr('responseSent', 'Response sent!'));
+      closeModal();
+      loadTickets();
+    }
+
+    // Initialize
+    loadTickets();
+
+    // Auto-refresh every 30 seconds
+    setInterval(loadTickets, 30000);
+  </script>
+
+  <style>
+    .modal {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 1000;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+      padding: 24px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.3);
+      z-index: 999;
+    }
+
+    .table-support {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+    }
+
+    .table-support th {
+      background: linear-gradient(135deg, #0066ff 0%, #0052cc 100%);
+      color: white;
+      padding: 12px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 0.9em;
+    }
+
+    .table-support td {
+      padding: 12px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .table-support tr:hover {
+      background: #f9fafb;
+    }
+
+    .btn.small {
+      padding: 6px 12px;
+      font-size: 0.85em;
+    }
+  </style>
+</body>
+</html>

@@ -532,7 +532,14 @@ function showResult(level, village){
 
   animateNeedle(percent); updateTrend(level);
   setMapStatus("Locating...");
-  loadMap(level, village);
+  loadMap(level, village, { refineGeocode: false });
+
+  // Refine the location after first paint so the dashboard becomes interactive sooner.
+  setTimeout(() => {
+    if (document.getElementById("map")) {
+      loadMap(level, village, { refineGeocode: true });
+    }
+  }, 1200);
 
   // Auto-speak only if allowed by user gesture AND voice is enabled
   if (isVoiceEnabled() && isVoiceGestureAllowed()) {
@@ -625,7 +632,8 @@ function updateTrend(level){ const labels=["-5m","-4m","-3m","-2m","-1m","now"];
 /* ---------- Map: ensure validity & visible ---------- */
 function setMapStatus(txt){ const el=document.getElementById("mapStatus"); if(el) el.innerText = txt; }
 
-async function loadMap(level, villageName){
+async function loadMap(level, villageName, options={}){
+  const refineGeocode = options.refineGeocode !== false;
   if(mapInstance) mapInstance.remove();
 
   const key = String(villageName||"").trim().toLowerCase();
@@ -650,15 +658,17 @@ async function loadMap(level, villageName){
   // Ensure tile layout reflows and map is visible
   mapInstance.whenReady(()=> setTimeout(()=> { try { mapInstance.invalidateSize(); } catch(e){console.warn(e);} }, 200));
 
-  try {
-    const geoc = await geocodeVillage(villageName);
-    if(geoc){
-      mapInstance.setView(geoc, 13);
-      L.circle(geoc,{color,fillColor:color,fillOpacity:0.7,radius:8000}).addTo(mapInstance).bindPopup(`${villageName} (geocoded)`).openPopup();
-      setMapStatus("Located (geocoded)");
-      setTimeout(()=> { try { mapInstance.invalidateSize(); } catch(e){} }, 200);
-    } else if(!coord){ setMapStatus("Location not found, showing region"); }
-  } catch(e){ setMapStatus("Geocode failed"); console.warn("Geocode refine failed", e); }
+  if (refineGeocode) {
+    try {
+      const geoc = await geocodeVillage(villageName);
+      if(geoc){
+        mapInstance.setView(geoc, 13);
+        L.circle(geoc,{color,fillColor:color,fillOpacity:0.7,radius:8000}).addTo(mapInstance).bindPopup(`${villageName} (geocoded)`).openPopup();
+        setMapStatus("Located (geocoded)");
+        setTimeout(()=> { try { mapInstance.invalidateSize(); } catch(e){} }, 200);
+      } else if(!coord){ setMapStatus("Location not found, showing region"); }
+    } catch(e){ setMapStatus("Geocode failed"); console.warn("Geocode refine failed", e); }
+  }
 
   // expose promise resolution so callers can await readiness
   return Promise.resolve();
